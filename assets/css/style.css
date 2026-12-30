@@ -732,14 +732,16 @@ input[type=checkbox].invalid{outline:2px solid var(--err);outline-offset:2px}
 .w-link{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;font-weight:600;color:var(--ink);cursor:pointer}
 .w-link:hover{background:var(--primary-soft)}
 .w-hero{position:relative;min-height:100vh;min-height:100svh;display:grid;color:#fff;background:#0A3460}
-/* the photo stays one screen tall and in place while a longer form scrolls over it */
-.w-hero::before{content:"";grid-area:1/1;position:sticky;top:0;height:100vh;height:100svh;background:linear-gradient(75deg,rgba(6,31,59,.94) 0,rgba(8,42,77,.72) 42%,rgba(8,42,77,.12) 78%),url(../img/photos/bakery-case.jpg) 70% center/cover}
+.w-hero::before{content:"";grid-area:1/1;background:linear-gradient(75deg,rgba(6,31,59,.94) 0,rgba(8,42,77,.72) 42%,rgba(8,42,77,.12) 78%),url(../img/photos/bakery-case.jpg) 70% center/cover}
 .w-hero>.wrap{grid-area:1/1;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;padding:104px 0 56px}
-.w-pitch{align-self:end;position:sticky;bottom:56px}
+.w-pitch{align-self:end}
 .w-pitch h1{font-size:clamp(38px,5vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1.04;max-width:11em;text-wrap:balance}
 .w-pitch p{font-size:18px;line-height:1.55;max-width:32em;margin:18px 0 0;color:#E4EDF6}
-.w-card{align-self:center;background:#fff;color:var(--ink);border-radius:26px;box-shadow:0 30px 70px -24px rgba(6,24,44,.7)}
-.auth-panel{padding:32px;display:flex;flex-direction:column;gap:18px}
+/* the card never grows past the screen: a long form scrolls inside it, and a shadow marks the edge with more to see */
+.w-card{--card-max:max(400px,min(720px,100vh - 160px));--card-max:max(400px,min(720px,100svh - 160px));align-self:center;overflow:hidden;background:#fff;color:var(--ink);border-radius:26px;box-shadow:0 30px 70px -24px rgba(6,24,44,.7)}
+.auth-panel{padding:32px;display:flex;flex-direction:column;gap:18px;max-height:var(--card-max);overflow-y:auto;scroll-padding:32px 0;scrollbar-width:thin;scrollbar-color:#9FB0C2 transparent;
+  background:linear-gradient(#fff 40%,#fff0) top/100% 48px no-repeat local,linear-gradient(#fff0,#fff 60%) bottom/100% 48px no-repeat local,linear-gradient(rgba(6,24,44,.16),rgba(6,24,44,0)) top/100% 14px no-repeat scroll,linear-gradient(rgba(6,24,44,0),rgba(6,24,44,.16)) bottom/100% 14px no-repeat scroll,#fff}
+.auth-panel>*{flex-shrink:0}
 .auth-panel h2{font-size:26px;font-weight:800}
 .auth-panel h2+.hint{margin-top:6px;font-size:14px}
 .w-swap{margin:0;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:14px;color:var(--muted)}
@@ -805,12 +807,11 @@ input[type=checkbox].invalid{outline:2px solid var(--err);outline-offset:2px}
 @media (max-width:980px){
   .wrap{width:calc(100% - 32px)}
   .w-hero{min-height:0;background:#061F3B}
-  .w-hero::before{position:static;height:360px;background:linear-gradient(180deg,rgba(6,31,59,.12) 0,#061F3B 96%),url(../img/photos/bakery-case.jpg) 60% top/cover}
-  .w-pitch{position:static}
+  .w-hero::before{height:360px;background:linear-gradient(180deg,rgba(6,31,59,.12) 0,#061F3B 96%),url(../img/photos/bakery-case.jpg) 60% top/cover}
   .w-hero>.wrap{grid-template-columns:minmax(0,1fr);gap:26px;padding:210px 0 0}
   .w-pitch h1{font-size:clamp(34px,9.5vw,52px)}
   .w-pitch p{font-size:16.5px;margin-top:12px}
-  .w-card{width:min(480px,100%);margin:0 auto -48px}
+  .w-card{--card-max:calc(100vh - 32px);--card-max:calc(100svh - 32px);width:min(480px,100%);margin:0 auto -48px;scroll-margin-top:16px}
   .auth.solo .w-card{margin-bottom:32px}
   .w-sec{padding:72px 0}
   .w-sec.first{padding-top:120px}

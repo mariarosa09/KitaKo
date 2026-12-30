@@ -29,6 +29,7 @@ function authTab(which) {
   $('#loginForm').hidden = which !== 'login'; $('#registerForm').hidden = which !== 'register';
   $('#googleLbl').textContent = which === 'login' ? 'Continue with Google' : 'Sign up with Google';
   $('#googleBtn').hidden = !!googlePending; $('#authOr').hidden = !!googlePending;
+  $('#authMain').scrollTop = 0;
   if (which === 'login' && googlePending) cancelGoogle();
 }
 
