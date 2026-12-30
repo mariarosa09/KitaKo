@@ -63,6 +63,7 @@
 - [FAQ](#faq)
 - [For developers](#for-developers)
 - [Known limits](#known-limits)
+- [License](#license)
 
 ## What KitaKo is
 
@@ -339,3 +340,9 @@ Row Level Security limits every login to its own business. Owners and cashiers c
 - Two cashiers who finish a sale in the same second can get the same receipt number.
 - Prices and totals come from the cashier's device; the database checks who saves a sale, not whether the price matches the menu.
 - Receipts are not BIR-accredited official receipts.
+
+## License
+
+Copyright © 2026 KitaKo. All rights reserved. You may not copy, change, sell or host this code without written permission; see [LICENSE](LICENSE).
+
+Third-party software, fonts and photos keep their own licences, listed in [notices.html](notices.html) and [assets/vendor/LICENSES.txt](assets/vendor/LICENSES.txt).
