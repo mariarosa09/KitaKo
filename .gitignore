@@ -1,0 +1,11 @@
+# keys and anything generated from them
+.env
+.env.*
+!.env.example
+js/config.js
+dist/
+public/
+
+node_modules/
+.vercel/
+__pycache__/

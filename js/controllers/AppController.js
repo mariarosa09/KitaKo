@@ -43,14 +43,35 @@ function businessMode(target, after) {
     const {data: ok, error} = await sb.rpc('check_business_password', {p_password: $('#bmPass').value});
     if (error) { $('#bmErr').textContent = authMsg(error); return; }
     if (!ok) { $('#bmErr').textContent = 'Incorrect business password.'; $('#bmPass').value = ''; $('#bmPass').focus(); return; }
-    session.unlock(user().id);
+    if (!await switchMode(true)) { $('#bmErr').textContent = 'Some changes are still being saved. Check your connection and try again.'; return; }
     notify('info', 'Business mode opened', `${user().fullname} opened business mode.`);
     closeModal(); buildNav(); toast('Business mode unlocked.', 'success');
     if (after) after(); else go(target && target !== 'pos' ? target : 'dashboard');
   });
 }
 
-function lockBusiness() { session.lock(); current = 'pos'; buildNav(); go('pos'); toast('Back to cashier mode. Business screens are locked.'); }
+/* business mode changes what the database lets this login read, so the data is loaded again */
+async function switchMode(open) {
+  await cloud.flush();
+  if (cloud.busy()) { if (open) await sb.rpc('lock_business'); return false; }
+  if (!open) await sb.rpc('lock_business');
+  if (open) session.unlock(user().id); else session.lock();
+  try { await loadBiz(user().bizId); } catch (e) { showAuth('Could not load your business: ' + authMsg(e)); return false; }
+  return true;
+}
+
+async function lockBusiness() {
+  if (!await switchMode(false)) return toast('Some changes are still being saved. Try again in a moment.', 'warn');
+  current = 'pos'; buildNav(); go('pos'); toast('Back to cashier mode. Business screens are locked.');
+}
+
+ModelEvents.on('mode:closed', async () => {
+  session.lock(); closeModal();
+  try { await loadBiz(user().bizId); } catch (e) { return showAuth('Could not load your business: ' + authMsg(e)); }
+  current = 'pos'; buildNav(); go('pos'); toast('Business mode was closed. Enter the business password to open it again.', 'warn');
+});
+
+ModelEvents.on('access:lost', () => { cloud.reset(null); closeModal(); leaveApp(); afterAuth(null, false); });
 
 function refreshProfile() { const u = user(); if (!u) return;
   const b = business(); if (b) { $('#brandName').textContent = b.name; $('#brandMark').title = b.name; document.title = b.name + ' · KitaKo'; } $('#profileName').textContent = u.fullname; $('#avatar').textContent = u.fullname.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase(); }
@@ -58,7 +79,7 @@ function refreshProfile() { const u = user(); if (!u) return;
 function loginChecks(msg) {
   // daily summary for yesterday (once), and reminder for a shift left open from an earlier day
   const y = dayKey(addDays(new Date(), -1));
-  if (S.meta.lastSummary !== y) {
+  if (unlocked() && S.meta.lastSummary !== y) {
     const tx = S.txns.filter(t => dayKey(t.date) === y);
     if (tx.length) notify('summary', 'Daily sales summary', `${fmtDate(addDays(new Date(), -1))}: ${money(sum(tx, t => t.total))} from ${tx.length} transactions.`, true);
     S.meta.lastSummary = y; save('meta');
@@ -78,7 +99,7 @@ function go(page, replace) {
   }
   current = page;
   $$('#nav .nav-item[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-  if (page === 'config' && !unlocked()) setUI.tab = 'profile';
+  if (page === 'config' && !unlocked() && !CASHIER_TABS.includes(setUI.tab)) setUI.tab = 'profile';
   $('#pageTitle').textContent = PAGES.find(p => p[0] === page)[1];
   Object.values(charts).forEach(c => c.destroy()); for (const k in charts) delete charts[k];
   $('#app').classList.remove('nav-open');

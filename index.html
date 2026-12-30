@@ -4,10 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KitaKo</title>
+<meta name="description" content="Cashier and point-of-sale app for sari-sari stores, cafés, food stalls and small shops.">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -16,7 +15,7 @@
 
 <!-- ============ AUTH ============ -->
 <section id="auth" class="auth" hidden>
-  <div class="auth-brand">
+  <div class="auth-brand" id="authBrand">
     <div class="logo-mark big"><img src="assets/img/logo.png" alt="KitaKo logo"></div>
     <h1>KitaKo</h1>
     <p>The cashier for sari-sari stores, cafés, food stalls and small shops. Ring up sales, take cash, GCash, Maya or card, and send receipts. Owners also manage products, stock, staff and reports.</p>
@@ -66,13 +65,18 @@
         <label class="role-card"><input type="radio" name="role" value="cashier" checked><b>Cashier</b><span>Ring up orders at the counter for an existing business</span></label>
         <label class="role-card"><input type="radio" name="role" value="owner"><b>Business owner</b><span>Set up your business, menu, stock, staff and reports</span></label>
       </fieldset>
+      <div class="need" id="regNeed"></div>
       <label>Full name *<input id="regName" autocomplete="name" required></label>
       <label>Username *<input id="regUser" autocomplete="username" required></label>
       <label>Email *<input id="regEmail" type="email" autocomplete="email" required></label>
       <div id="pwFields" class="grid2">
-        <label>Password *<span class="pw"><input id="regPass" type="password" autocomplete="new-password" required><button type="button" class="pw-toggle" aria-label="Show password" title="Show password"><span data-ico="eye"></span></button></span></label>
+        <label>Password *<span class="pw"><input id="regPass" type="password" autocomplete="new-password" minlength="10" required><button type="button" class="pw-toggle" aria-label="Show password" title="Show password"><span data-ico="eye"></span></button></span></label>
         <label>Confirm password *<span class="pw"><input id="regPass2" type="password" autocomplete="new-password" required><button type="button" class="pw-toggle" aria-label="Show password" title="Show password"><span data-ico="eye"></span></button></span></label>
       </div>
+      <p class="hint" id="pwHint">At least 10 characters. A few random words work well.</p>
+      <label>Date of birth *<input id="regDob" type="date" data-native autocomplete="bday" min="1906-01-01" required></label>
+      <p class="hint">KitaKo is for people 18 and older. We check your date of birth and don't save it.</p>
+      <label class="check consent"><input type="checkbox" id="regAgree"><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and have read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
       <p class="hint" id="regNext">Next, we'll email you a code to verify your address.</p>
       <p class="form-error" id="regError" role="alert"></p>
       <button class="btn primary block" type="submit" id="regSubmit">Continue</button>
@@ -82,30 +86,53 @@
   <!-- step 3: business setup (owner) or join (cashier) -->
   <div class="auth-panel" id="bizStep" hidden>
     <div class="steps" aria-label="Sign-up progress"><span class="done"><i>1</i>Account</span><b></b><span class="done"><i>2</i>Verify email</span><b></b><span class="on"><i>3</i>Business</span></div>
-    <div><h2 id="bsTitle" style="font-size:26px">Set up your business</h2><p class="hint" id="bsSub" style="margin-top:6px"></p></div>
+    <div><h2 id="bsTitle" class="step-title">Set up your business</h2><p class="hint" id="bsSub"></p></div>
     <form id="bizForm" class="form" novalidate>
       <div id="ownerFields" class="form">
         <label>Business name *<input id="bizName" placeholder="e.g. Aling Nena's Burger House"></label>
         <label>Address *<input id="bizAddr" placeholder="Street, barangay, city, province"></label>
         <label>Contact number<input id="bizPhone" inputmode="tel" placeholder="(042) 123-4567"></label>
         <label>Business email<input id="bizEmail" type="email"></label>
-        <label>VAT Reg. TIN<input id="bizTin" placeholder="000-000-000-000"></label>
+        <label>VAT Reg. TIN (optional)<input id="bizTin" placeholder="000-000-000-000"></label>
+        <p class="hint">Printed on your receipts. KitaKo receipts are not BIR official receipts, so keep issuing your BIR-registered ones.</p>
         <label>Business username *<input id="bizUser" placeholder="e.g. alingnena-burgers" autocomplete="off"></label>
         <p class="hint">Your cashiers enter this to join your business. Lowercase letters, numbers and dashes.</p>
         <label>Business password *<span class="pw"><input id="bizPass" type="password" autocomplete="new-password" required><button type="button" class="pw-toggle" aria-label="Show password" title="Show password"><span data-ico="eye"></span></button></span></label>
         <label>Confirm business password *<span class="pw"><input id="bizPass2" type="password" autocomplete="new-password" required><button type="button" class="pw-toggle" aria-label="Show password" title="Show password"><span data-ico="eye"></span></button></span></label>
-        <p class="hint">Cashiers need this password to open business mode (dashboard, products, inventory, reports, settings).</p>
+        <p class="hint">At least 10 characters. Give it only to cashiers you trust: it opens business mode (dashboard, products, inventory, reports, settings).</p>
         <label class="check"><input type="checkbox" id="bizSample"> Add a starter menu with 90 days of example sales</label>
       </div>
       <div id="cashierFields" class="form" hidden>
         <label>Business username *<input id="regBizUser" placeholder="e.g. alingnena-burgers" autocomplete="off"></label>
-        <p class="hint">Ask the business owner for the business username.</p>
+        <p class="hint">Ask the business owner for it. You can start once the owner approves your request.</p>
+        <p class="hint">The owner will see your name, username and email, and your name appears on the sales you ring up.</p>
       </div>
       <p class="form-error" id="bizError" role="alert"></p>
       <button class="btn primary block" type="submit" id="bizSubmit">Finish setup</button>
-      <button class="btn ghost block" type="button" id="bizLogout">Log out and finish later</button>
+    </form>
+    <!-- cashier waiting for the owner's approval -->
+    <div class="form" id="pendingBox" hidden>
+      <div class="note"><b>Request sent.</b> The owner approves it in <b>Settings → Business account &amp; staff</b>. This page opens your register by itself once they do.</div>
+      <button class="btn primary block" type="button" id="pendingCheck">Check again</button>
+      <button class="btn block" type="button" id="pendingCancel">Cancel request</button>
+    </div>
+    <button class="btn ghost block" type="button" id="bizLogout">Log out and finish later</button>
+  </div>
+
+  <!-- accounts that have not accepted the current Terms and Privacy Policy -->
+  <div class="auth-panel" id="consentStep" hidden>
+    <div><h2 class="step-title">Before you continue</h2><p class="hint" id="csSub"></p></div>
+    <form id="consentForm" class="form" novalidate>
+      <label>Date of birth *<input id="csDob" type="date" data-native autocomplete="bday" min="1906-01-01" required></label>
+      <p class="hint">KitaKo is for people 18 and older. We check your date of birth and don't save it.</p>
+      <label class="check consent"><input type="checkbox" id="csAgree"><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and have read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+      <p class="form-error" id="csError" role="alert"></p>
+      <button class="btn primary block" type="submit" id="csSubmit">Agree and continue</button>
+      <button class="btn ghost block" type="button" id="csLogout">Log out</button>
+      <button class="link" type="button" id="csDelete">I don't agree. Delete my account</button>
     </form>
   </div>
+  <footer class="auth-legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="notices.html">Third-party notices</a><a href="contact.html">Contact</a></footer>
   </div>
 </section>
 
@@ -139,12 +166,13 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div id="printArea"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- app code: utils → models → views → controllers → boot (plain scripts, no build step needed) -->
+<!-- libraries: fixed versions kept in this project, nothing loads from other sites -->
+<script src="assets/vendor/chart-4.5.1.min.js"></script>
+<script src="assets/vendor/jspdf-4.2.1.min.js"></script>
+<script src="assets/vendor/jspdf-autotable-5.0.9.min.js"></script>
+<script src="assets/vendor/xlsx-0.20.3.min.js"></script>
+<script src="assets/vendor/supabase-2.121.0.js"></script>
+<!-- app code: utils → models → views → controllers → boot. js/config.js is made from .env (see README) -->
 <script src="js/config.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/models/Store.js"></script>
@@ -170,6 +198,7 @@
 <script src="js/views/pages/RegisterView.js"></script>
 <script src="js/views/pages/NotificationView.js"></script>
 <script src="js/views/pages/SettingsView.js"></script>
+<script src="js/views/pages/PrivacyView.js"></script>
 <script src="js/controllers/AuthController.js"></script>
 <script src="js/controllers/AppController.js"></script>
 <script src="js/controllers/DashboardController.js"></script>
@@ -183,6 +212,7 @@
 <script src="js/controllers/RegisterController.js"></script>
 <script src="js/controllers/NotificationController.js"></script>
 <script src="js/controllers/SettingsController.js"></script>
+<script src="js/controllers/PrivacyController.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

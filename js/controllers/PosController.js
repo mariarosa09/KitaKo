@@ -101,7 +101,7 @@ function drawCart() {
 
 function holdOrder() {
   const c = cartState(); if (!c.items.length) return;
-  S.held.unshift({id: uid('h'), at: new Date().toISOString(), cart: JSON.parse(JSON.stringify(c)), total: calc(cartLines(), cartDiscount(), c.orderType).total});
+  S.held.unshift({id: uid('h'), at: new Date().toISOString(), cart: {...JSON.parse(JSON.stringify(c)), idNo: ''}, total: calc(cartLines(), cartDiscount(), c.orderType).total});
   S.cart = null; save('held', 'cart'); rerender(); toast('Order held. Resume it from “Held orders”.', 'success');
 }
 
@@ -169,7 +169,8 @@ function completeSale(pay, t, d) {
   lines.forEach(l => changeStock(l.p, l.p.stock - l.qty, 'sale', 'Sale ' + txn.receipt));
   notify('sale', 'Transaction completed', `${txn.receipt}: ${money(txn.total)} via ${txn.method}.`, true);
   S.cart = null;
-  save('txns', 'products', 'stockMoves', 'notifs', 'cart', 'meta');
+  if (unlocked()) save('txns', 'products', 'stockMoves', 'notifs', 'cart', 'meta');
+  else { cloud.op('record_sale', {p_txn: txn, p_notifs: cloud.takeNotices()}); save('cart'); }
   updateBell(); closeModal(); rerender();
   showReceipt(txn, true);
 }

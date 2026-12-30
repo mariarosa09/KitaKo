@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/platform-Web%20%C2%B7%20Desktop%20%C2%B7%20Mobile-0B3866?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Platform: Web, desktop and mobile browsers">
   <img src="https://img.shields.io/badge/JavaScript-Vanilla%20ES2020-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="Language: vanilla JavaScript">
   <img src="https://img.shields.io/badge/backend-Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Backend: Supabase">
-  <img src="https://img.shields.io/badge/version-1.0.0-95F9C3?style=for-the-badge" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/version-1.1.0-95F9C3?style=for-the-badge" alt="Version 1.1.0">
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
   <img src="https://img.shields.io/badge/auth-Email%20%2B%20Google-4285F4?style=flat-square&logo=google&logoColor=white" alt="Auth: email and Google">
   <img src="https://img.shields.io/badge/charts-Chart.js-FF6384?style=flat-square&logo=chartdotjs&logoColor=white" alt="Charts: Chart.js">
   <img src="https://img.shields.io/badge/exports-PDF%20%C2%B7%20Excel%20%C2%B7%20CSV-0B3866?style=flat-square" alt="Exports: PDF, Excel and CSV">
-  <img src="https://img.shields.io/badge/build-none%20needed-lightgrey?style=flat-square" alt="No build step">
+  <img src="https://img.shields.io/badge/build-one%20small%20script-lightgrey?style=flat-square" alt="One small build script">
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 
 | | |
 |---|---|
-| **Version** | 1.0.0 |
+| **Version** | 1.1.0 |
 | **Platform** | Web app for Chrome, Edge, Firefox and Safari on desktop, tablet and phone |
 | **Frontend** | HTML, CSS and vanilla JavaScript (MVC), no framework |
 | **Backend** | Supabase: PostgreSQL with Row Level Security, Auth (email code + Google) |
@@ -119,8 +119,12 @@ Low stock, out of stock, completed sales, inventory changes, product changes, ca
 
 ### Accounts and security
 - Sign up with **email** (verified with a code sent by email) or **Google**.
+- **18+ check** and agreement to the Terms and Privacy Policy at sign-up. The date of birth is checked, never saved.
+- **The owner approves every cashier** before they can see anything.
 - **Forgot password** with an emailed code; change email or password from Settings.
-- Each business's data is visible only to its own owner and cashiers (enforced by the database, not just the app).
+- **Download your data** or **delete your account** in **Settings → Privacy & data**.
+- **Senior Citizen and PWD ID numbers are encrypted.** Receipts show only the last digits; the owner or a cashier in business mode can open the full number from the transaction.
+- Each business's data is visible only to its own owner and cashiers (enforced by the database, not just the app). Cashiers outside business mode can't read the sales history, even with developer tools.
 - The **business password** (for cashiers' business mode) is stored as a one-way hash.
 
 ## Owners and cashiers
@@ -135,9 +139,9 @@ Low stock, out of stock, completed sales, inventory changes, product changes, ca
 | Business settings (VAT, receipt footer, staff) | ✓ | | ✓ |
 | Change the business password, rename or remove cashiers | ✓ | | |
 
-**Business mode** is for a trusted cashier who needs to do more than sell (for example restock or check a report). They unlock it with the **business password** the owner sets, and lock it again from the sidebar.
+**Business mode** is for a trusted cashier who needs to do more than sell (for example restock or check a report). They unlock it with the **business password** the owner sets, and lock it again from the sidebar. It also closes after 12 hours without changes, or when the owner changes the password.
 
-**Adding staff:** cashiers create their own account (**Create account → Cashier**) and join with the **business username** from **Settings → Business account & staff**. The owner can rename or remove them there.
+**Adding staff:** cashiers create their own account (**Create account → Cashier**) and ask to join with the **business username**. The owner approves, declines, renames or removes them in **Settings → Business account & staff**.
 
 ## A day at the counter
 
@@ -182,7 +186,7 @@ Open **https://kitako-lake.vercel.app**.
 2. Enter the code sent to your email, then set up your business: name, address, contact details, VAT TIN, a **business username** (cashiers use it to join) and a **business password** (for business mode). Tick **Add a starter menu** to get example products and 90 days of example sales to explore.
 3. Add your own products in **Products** (or edit the starter menu), and check **Settings → Financial & receipts** for VAT, charges and the receipt footer.
 4. Open a shift and make your first sale.
-5. Ask your cashiers to sign up as **Cashier** and join with the business username.
+5. Ask your cashiers to sign up as **Cashier** and ask to join with the business username, then approve them in **Settings → Business account & staff**.
 
 There are no built-in accounts.
 
@@ -206,14 +210,14 @@ There are no built-in accounts.
 
 ### Tech stack
 
-- HTML, CSS and plain JavaScript in an MVC structure — no framework and no build step.
+- HTML, CSS and plain JavaScript in an MVC structure — no framework. One small script (`tools/build-site.mjs`) puts the settings from `.env` into the site.
 - [Supabase](https://supabase.com) — Postgres database, Auth (email + Google) and Row Level Security.
-- From a CDN: Supabase JS, Chart.js (charts), jsPDF + AutoTable (PDF), SheetJS (Excel), Google Fonts (Plus Jakarta Sans, IBM Plex Mono).
+- Kept in `assets/`, at fixed versions: Supabase JS, Chart.js, jsPDF + AutoTable, SheetJS, and the fonts. Nothing loads from other sites. Licences are in `assets/vendor/LICENSES.txt` and on the Third-party notices page.
 - Hosted on [Vercel](https://vercel.com) as a static site.
 
 ### Run it locally
 
-You need Python 3 and an internet connection.
+You need Python 3, Node.js 22 or newer, and an internet connection. Copy `.env.example` to `.env` and fill it in, then:
 
 ```
 python tools/serve.py
@@ -225,22 +229,32 @@ Opening `index.html` straight from disk does not work: sign-in needs an `http://
 
 To get a single shareable file, run `python tools/build.py`. It writes `dist/KitaKo.html` with the CSS, scripts and images inlined. It still connects to Supabase, so host it at an address listed in Supabase (step 3 below).
 
-### Set up your own Supabase project
+### Run the tests
 
-The app in this repository is already connected to a Supabase project through [`js/config.js`](js/config.js). To use your own:
+```
+npm install
+npm test
+```
+
+They run the real `supabase/schema.sql` in a local Postgres and try to get around its rules.
+
+### Set up Supabase
 
 1. **Create the database.** In your Supabase project open **SQL Editor → New query**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It creates the tables, security rules and functions, and is safe to run again.
-2. **Connect the app.** Open **Project Settings → API** (or the **Connect** button) and copy the **Project URL** and the **Publishable key** (`sb_publishable_…`, or the legacy `anon` key) into [`js/config.js`](js/config.js). Never put the secret / `service_role` key in the app.
+2. **Connect the app.** Open **Project Settings → API** (or the **Connect** button) and copy the **Project URL** and the **Publishable key** (`sb_publishable_…`, or the legacy `anon` key) into `.env` as `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Visitors' browsers receive the publishable key; the rules in `schema.sql` protect the data. The build refuses the secret / `service_role` key.
 3. **Set the site addresses.** In **Authentication → URL Configuration** set **Site URL** to your live address (for example `https://kitako-lake.vercel.app`) and add each address you open KitaKo from under **Redirect URLs**, for example `https://kitako-lake.vercel.app/**` and `http://localhost:5500/**`.
 4. **Make emails send codes.** KitaKo asks for a code from the email, not a link. In **Authentication → Emails → Templates**, put `{{ .Token }}` in **Confirm signup**, **Reset password** and **Change email address**, for example `<p>Your KitaKo code is <b>{{ .Token }}</b></p>`.
-5. **Email changes.** Under **Authentication → Sign In / Providers → Email**, turn off **Secure email change** so a new email needs only the code sent to the new address.
-6. **Email sending.** Supabase's built-in sender only sends a few emails per hour and is meant for testing. For real use, add your own SMTP server (for example Resend or Brevo) under **Authentication → Emails → SMTP Settings**.
-7. **Google sign-in (optional).** In Google Cloud Console create an OAuth client (**Web application**) with `https://<your-project>.supabase.co/auth/v1/callback` as an **Authorized redirect URI**. Then in Supabase **Authentication → Sign In / Providers → Google**, turn it on and paste the client ID and secret.
+5. **Passwords.** Under **Authentication → Sign In / Providers → Email**, set the minimum password length to 10 and, if your plan has it, turn on leaked-password protection.
+6. **Email changes.** Under **Authentication → Sign In / Providers → Email**, turn off **Secure email change** so a new email needs only the code sent to the new address.
+7. **Email sending.** Supabase's built-in sender only sends a few emails per hour and is meant for testing. For real use, add your own SMTP server (for example Resend or Brevo) under **Authentication → Emails → SMTP Settings**.
+8. **Google sign-in (optional).** In Google Cloud Console create an OAuth client (**Web application**) with `https://<your-project>.supabase.co/auth/v1/callback` as an **Authorized redirect URI**. Then in Supabase **Authentication → Sign In / Providers → Google**, turn it on and paste the client ID and secret.
+
+Messages from the contact page are in **Table Editor → contact_messages**. Check it regularly: privacy requests arrive there.
 
 ### Deploy on Vercel
 
 1. On [vercel.com](https://vercel.com), choose **Add New… → Project** and import this GitHub repository.
-2. Set **Framework Preset** to **Other** and leave the build command and output directory empty. No environment variables are needed.
+2. Under **Environment Variables** add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and if you want them on the legal pages `LEGAL_NAME` and `CONTACT_EMAIL`. The build settings and security headers come from `vercel.json`. Without the first two the build stops and the previous version stays online.
 3. Click **Deploy**, then add the Vercel address to Supabase (step 3 above).
 
 Every push to `main` deploys again automatically.
@@ -249,13 +263,15 @@ Every push to `main` deploys again automatically.
 
 ```
 kitako/
+├── .env.example               Settings to copy into .env
+├── vercel.json                Build settings and security headers
+├── privacy, terms, notices, contact (.html)
 ├── index.html                 Page markup (login, sign-up steps, app shell) and script loading order
 ├── assets/
 │   ├── css/style.css          All styles (navy #0B3866 + mint #95F9C3)
-│   └── img/                   logo.png, logo-white.png, favicon.png, google.png
+│   └── img/                   logos, favicon, photos/
 ├── docs/screenshots/          Images used in this README
 ├── js/
-│   ├── config.js              Supabase project URL and publishable key
 │   ├── utils.js               Shared helpers: $ / $$, escaping, money, dates
 │   ├── models/                MODEL — data and business rules, no screen code
 │   │   ├── Store.js           Supabase client, loading and saving business data (with merge), session, ModelEvents
@@ -277,6 +293,8 @@ kitako/
 │   │                          Receipt, Report, Discount, Register, Notification, Settings
 │   └── app.js                 Boot: restore the session, show login or app
 ├── supabase/schema.sql        Database tables, security rules and functions (run once in Supabase)
+├── tests/                     Tests for the database rules and the settings
+├── tools/build-site.mjs       Builds public/ for Vercel
 ├── tools/serve.py             Local server for development (no caching)
 └── tools/build.py             Bundles everything into dist/KitaKo.html
 ```
@@ -303,6 +321,8 @@ The files are plain browser scripts (not ES modules). They share one global scop
 | `profiles` | Name, username, email, role (owner / cashier) and business of each login |
 | `businesses` | Business name, business username and owner |
 | `business_secrets` | Business password (bcrypt hash). No one can read this table; the app only asks "is this password right?" |
+| `consents`, `contact_messages` | Accepted terms versions; messages from the contact page |
+| `private.*` | Encrypted ID numbers, open business modes, attempt counters. Not reachable through the API. The encryption key is in Supabase Vault |
 | `business_data` | One business's data, one row per type: settings, categories, products, held orders, discounts, cash register, notifications, receipt counter. Sales and stock movements get one row per month (`txns:2026-11`) so a new sale only uploads the current month |
 
 Row Level Security limits every login to its own business. Owners and cashiers can't change their own role or business directly; that only happens through the database functions in `schema.sql`.
@@ -317,5 +337,5 @@ Row Level Security limits every login to its own business. Owners and cashiers c
 - GCash, Maya and card payments are recorded, not processed; there is no payment gateway.
 - Sales can't be voided or refunded in the app yet.
 - Two cashiers who finish a sale in the same second can get the same receipt number.
-- Logging in with a username looks up that username's email, so someone who knows a username can find out its email address.
+- Prices and totals come from the cashier's device; the database checks who saves a sale, not whether the price matches the menu.
 - Receipts are not BIR-accredited official receipts.

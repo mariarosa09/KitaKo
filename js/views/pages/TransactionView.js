@@ -45,6 +45,7 @@ const TransactionView = {
     <div class="table-wrap" style="margin:14px 0"><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Subtotal</th></tr></thead><tbody>
       ${t.items.map(i => `<tr><td>${esc(i.name)} <span class="hint mono">${esc(i.sku)}</span></td><td class="num">${i.qty}</td><td class="num">${money(i.price)}</td><td class="num">${money(i.price * i.qty)}</td></tr>`).join('')}</tbody></table></div>
     <dl class="kv"><dt>Subtotal</dt><dd>${money(t.subtotal)}</dd>${t.lessVat ? `<dt>Less VAT</dt><dd>−${money(t.lessVat)}</dd>` : ''}${t.discount ? `<dt>Discount (${esc(t.discount.name)})</dt><dd>−${money(t.discount.amount)}</dd>` : ''}
+      ${t.discount?.idNo ? `<dt>ID No.</dt><dd><span id="dIdNo">${esc(maskId(t.discount.idNo))}</span> <button class="link" type="button" id="dShowId">Show</button></dd>` : ''}
       ${t.charges ? `<dt>Additional charges</dt><dd>${money(t.charges)}</dd>` : ''}<dt>VAT</dt><dd>${money(t.vat)}</dd><dt>Total</dt><dd class="big" style="color:var(--primary)">${money(t.total)}</dd>
       <dt>Amount received</dt><dd>${money(t.received)}</dd><dt>Change</dt><dd>${money(t.change)}</dd></dl>
     ${t.notes ? `<p class="note" style="margin-top:12px">Note: ${esc(t.notes)}</p>` : ''}

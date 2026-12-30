@@ -127,7 +127,7 @@ function receiptHTML(t) {
     ${L('Subtotal', fmtNum(t.subtotal))}
     ${t.lessVat ? L(`Less VAT (${st.vatRate}%)`, '-' + fmtNum(t.lessVat)) : ''}
     ${t.discount && t.discount.amount ? L(`Discount: ${esc(t.discount.name)}${t.discount.type === 'percent' || t.discount.type === 'promo' || t.discount.type === 'senior' || t.discount.type === 'pwd' ? ' (' + t.discount.value + '%)' : ''}`, '-' + fmtNum(t.discount.amount)) : ''}
-    ${t.discount && t.discount.idNo ? L('ID No.', esc(t.discount.idNo)) : ''}
+    ${t.discount && t.discount.idNo ? L('ID No.', esc(maskId(t.discount.idNo))) : ''}
     ${t.charges ? L(t.orderType === 'delivery' ? 'Delivery fee' : 'Service charge', fmtNum(t.charges)) : ''}
     ${!S.settings.vatInclusive && t.vat ? L(`VAT (${st.vatRate}%)`, fmtNum(t.vat)) : ''}
     ${L('TOTAL', esc(st.currency) + fmtNum(t.total), 'tot')}<hr>
@@ -192,7 +192,7 @@ const datePicker = {
 };
 
 document.addEventListener('mousedown', e => {
-  const inp = e.target.closest?.('input[type=date]');
+  const inp = e.target.closest?.('input[type=date]:not([data-native])');
   if (inp) { e.preventDefault(); if (datePicker.input === inp) return datePicker.close(); inp.focus(); return datePicker.open(inp); }
   if (datePicker.el && !datePicker.el.contains(e.target)) datePicker.close();
 });
@@ -205,7 +205,7 @@ document.addEventListener('click', e => {
   else if (e.target.closest('[data-dp-clear]')) datePicker.pick('');
 });
 document.addEventListener('keydown', e => {
-  const inp = e.target.closest?.('input[type=date]');
+  const inp = e.target.closest?.('input[type=date]:not([data-native])');
   if (inp && !datePicker.el && (e.key === 'ArrowDown' && e.altKey || e.key === 'F4')) { e.preventDefault(); return datePicker.open(inp); }
   const el = datePicker.el; if (!el) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const i = datePicker.input; datePicker.close(); return i?.focus(); }

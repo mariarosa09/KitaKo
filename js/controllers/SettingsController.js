@@ -3,7 +3,7 @@
 
 const setUI = {tab: 'info'};
 
-const SET_TABS = [['info', 'Business information', 'register'], ['finance', 'Financial & receipts', 'cash'], ['profile', 'Profile & security', 'user'], ['staff', 'Business account & staff', 'lock'], ['notifs', 'Notifications', 'bell']];
+const SET_TABS = [['info', 'Business information', 'register'], ['finance', 'Financial & receipts', 'cash'], ['profile', 'Profile & security', 'user'], ['staff', 'Business account & staff', 'lock'], ['notifs', 'Notifications', 'bell'], ['privacy', 'Privacy & data', 'eye']];
 
 const NOTIF_PREFS = [['low', 'Low-stock alerts', 'When a product reaches its minimum stock level'], ['out', 'Out-of-stock alerts', 'When a product runs out'],
   ['sale', 'Completed sales', 'One notice per finished transaction'], ['inventory', 'Inventory adjustments', 'Stock added, deducted or corrected by hand'],
@@ -13,7 +13,7 @@ const NOTIF_PREFS = [['low', 'Low-stock alerts', 'When a product reaches its min
 RENDER.config = el => {
   const st = S.settings, u = user(), biz = business(), owner = isOwner();
   const staff = S.users.filter(x => x.bizId === biz.id);
-  const tabs = unlocked() ? SET_TABS : SET_TABS.filter(t => t[0] === 'profile');
+  const tabs = unlocked() ? SET_TABS : SET_TABS.filter(t => CASHIER_TABS.includes(t[0]));
   if (!tabs.some(t => t[0] === setUI.tab)) setUI.tab = tabs[0][0];
   el.innerHTML = SettingsView.page({biz, owner, st, staff, tabs, u});
   $('#sCur').value = st.currencyCode + '|' + st.currency;
@@ -26,7 +26,7 @@ RENDER.config = el => {
   syncToggle();
   $('#sNotif').onsubmit = e => { e.preventDefault(); st.notify = Object.fromEntries($$('[data-npref]', el).map(c => [c.dataset.npref, c.checked])); save('settings');
     const off = Object.values(st.notify).filter(x => !x).length; toast(off ? `Saved. ${off} notification type${off === 1 ? ' is' : 's are'} turned off.` : 'Saved. All notifications are on.', 'success'); };
-  $('#stabs').onclick = e => { const b = e.target.closest('[data-stab-btn]'); if (b) { setUI.tab = b.dataset.stabBtn; showTab(); } };
+  $('#stabs').onclick = e => { const b = e.target.closest('[data-stab-btn]'); if (b) { setUI.tab = b.dataset.stabBtn; showTab(); if (owner && setUI.tab === 'staff') refreshRequests(); } };
   showTab();
   el.querySelectorAll('[data-edstaff]').forEach(b => b.onclick = () => staffForm(S.users.find(y => y.id === b.dataset.edstaff)));
   $('#sInfo').onsubmit = e => { e.preventDefault(); const n = $('#sName').value.trim(), a = $('#sAddr').value.trim(), em = $('#sEmail').value.trim();
@@ -35,7 +35,7 @@ RENDER.config = el => {
     Object.assign(st, {name: n, address: a, phone: $('#sPhone').value.trim(), email: em, tin: $('#sTin').value.trim()}); biz.name = n; save('settings', 'businesses'); refreshProfile(); toast('Business information saved.', 'success'); };
   $('#copyBiz').onclick = async () => { try { await navigator.clipboard.writeText(biz.username); toast('Business username copied.', 'success'); } catch { $('#bizUname').select(); toast('Press Ctrl+C to copy.', 'warn'); } };
   if (owner) $('#sBizPw').onsubmit = e => { e.preventDefault();
-    if ($('#bp1').value.length < 6) return fieldErr($('#bp1'), 'Business password must be at least 6 characters.');
+    if ($('#bp1').value.length < MIN_PASS) return fieldErr($('#bp1'), `Business password must be at least ${MIN_PASS} characters.`);
     if ($('#bp1').value !== $('#bp2').value) return fieldErr($('#bp2'), 'Passwords do not match.');
     busy(e.submitter, async () => { const {error} = await sb.rpc('set_business_password', {p_password: $('#bp1').value});
       if (error) return toast(authMsg(error), 'error');
@@ -66,9 +66,24 @@ RENDER.config = el => {
       }
       if (em.toLowerCase() !== u.email.toLowerCase()) await changeEmail(u, em, () => rerender()); else toast('Profile updated.', 'success');
     }); };
+  bindPrivacy();
+  el.querySelectorAll('[data-join]').forEach(b => b.onclick = () => busy(b, async () => {
+    const ok = b.dataset.ok === '1', x = S.requests.find(y => y.id === b.dataset.join);
+    const {error} = await sb.rpc('answer_join', {p_user: x.id, p_ok: ok}); if (error) toast(authMsg(error), 'error');
+    else { if (ok) S.users.push({...x, bizId: biz.id}); toast(ok ? `${x.fullname} can now sell for ${biz.name}.` : 'Request declined.', 'success'); }
+    await loadRequests(); setUI.tab = 'staff'; rerender();
+  }));
+  if (owner && setUI.tab === 'staff') refreshRequests();
   $('#sLogout').onclick = logout;
   $('#sPw').onsubmit = e => { e.preventDefault(); const first = !u.pass; busy(e.submitter, () => changePassword(u, $('#pw0') || {}, $('#pw1'), $('#pw2'), () => { if (first) rerender(); else e.target.reset(); })); };
 };
+
+/* owner: show join requests that arrived since the last look */
+async function refreshRequests() {
+  const seen = S.requests.map(x => x.id).join();
+  await loadRequests();
+  if (S.requests.map(x => x.id).join() !== seen && current === 'config' && setUI.tab === 'staff' && $('#modal').hidden) rerender();
+}
 
 /* owner: edit a cashier's name and username (cashiers manage their own email and password) */
 function staffForm(x) {

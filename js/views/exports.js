@@ -19,7 +19,8 @@ async function saveFile(filename, data, mime) {
   } catch { toast('Downloads are blocked in this view. Open the page in a browser tab.', 'error'); }
 }
 
-const csvCell = v => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+// text that starts like a formula (=, +, -, @) gets a ' in front, so a spreadsheet never runs what someone typed as a name or note
+const csvCell = v => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d.,]+%?$/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 
 const toCSV = rows => rows.map(r => r.map(csvCell).join(',')).join('\r\n');
 
@@ -72,7 +73,7 @@ function receiptPDF(t, returnDoc) {
   t.items.forEach(i => { L(i.name, ''); L(`  ${i.qty} x ${fmtNum(i.price)}`, fmtNum(i.price * i.qty)); }); HR();
   L('Subtotal', fmtNum(t.subtotal)); if (t.lessVat) L('Less VAT', '-' + fmtNum(t.lessVat));
   if (t.discount && t.discount.amount) L('Discount: ' + t.discount.name, '-' + fmtNum(t.discount.amount));
-  if (t.discount && t.discount.idNo) L('ID No.', t.discount.idNo);
+  if (t.discount && t.discount.idNo) L('ID No.', maskId(t.discount.idNo));
   if (t.charges) L(t.orderType === 'delivery' ? 'Delivery fee' : 'Service charge', fmtNum(t.charges));
   if (!st.vatInclusive && t.vat) L('VAT', fmtNum(t.vat));
   L('TOTAL', pdfMoney(t.total), true); HR();

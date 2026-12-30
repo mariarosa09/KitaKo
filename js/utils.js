@@ -7,6 +7,17 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* date of the current Terms and Privacy Policy. Change it (YYYY-MM-DD) when they change: everyone is asked to accept again. */
+const TERMS_VERSION = '2026-12-30';
+
+const MIN_PASS = 10;
+
+// Senior/PWD ID numbers are shown masked (same rule as private.mask_id in supabase/schema.sql)
+const maskId = v => { v = String(v || ''); return !v || v.startsWith('•') ? v : '••••' + v.slice(v.length > 6 ? -4 : -2); };
+
+// 18 or older today? v is YYYY-MM-DD
+const isAdult = v => { const [y, m, d] = String(v).split('-').map(Number), t = new Date(); return !!d && new Date(y + 18, m - 1, d) <= t; };
+
 const uid = (p = '') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 const r2 = n => Math.round((+n + Number.EPSILON) * 100) / 100;

@@ -9,6 +9,9 @@ const isOwner = () => user()?.role === 'owner';
 
 const unlocked = () => isOwner() || (!!user() && session.unlocked() === user().id);
 
+// Settings tabs a cashier has outside business mode
+const CASHIER_TABS = ['profile', 'privacy'];
+
 const CASHIER_PAGES = ['pos', 'register', 'config'];
 
 // cashier without business mode: POS, cash drawer, own profile
@@ -21,6 +24,7 @@ function authMsg(e) {
   const m = String(e?.message || e || 'Something went wrong.');
   if (e?.code === '23505') return 'That name is already taken.';
   if (/Invalid login credentials/i.test(m)) return 'Incorrect username/email or password.';
+  if (/^Too many (attempts|messages)[. ].*(minutes|hour)/.test(m)) return m;
   if (/rate limit|too many|security purposes|only request this after/i.test(m)) return 'Too many attempts or emails. Wait a minute, then try again.';
   if (/expired|invalid.*(otp|token)|otp.*invalid/i.test(m)) return 'That code is wrong or has expired. Check the latest email, or tap “Resend code”.';
   if (/already registered|already been registered|already exists/i.test(m)) return 'An account with that email already exists. Log in instead.';

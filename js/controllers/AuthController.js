@@ -5,18 +5,44 @@ let googlePending = null;   // {name, email} while a Google account picks its ro
 
 const appUrl = () => location.origin + location.pathname;
 
+/* one panel of the sign-in side at a time: authMain, consentStep or bizStep */
+function authPanel(id) {
+  $('#boot').hidden = true; $('#app').hidden = true; $('#auth').hidden = false;
+  ['authMain', 'consentStep', 'bizStep'].forEach(x => { $('#' + x).hidden = x !== id; });
+  $('#authBrand').classList.toggle('signup', id !== 'authMain');
+  clearInterval(pendingTimer);
+}
+
+let pendingTimer = null;    // looks for the owner's approval while a cashier waits
+
 function showAuth(msg) {
-  $('#boot').hidden = true; $('#app').hidden = true; $('#auth').hidden = false; $('#authMain').hidden = false; $('#bizStep').hidden = true;
+  authPanel('authMain');
   authTab('login'); $('#loginError').textContent = msg || ''; $('#loginUser').focus();
 }
 
 function authTab(which) {
   $$('[data-auth-tab]').forEach(b => b.classList.toggle('active', b.dataset.authTab === which));
   $('#loginForm').hidden = which !== 'login'; $('#registerForm').hidden = which !== 'register';
+  $('#authBrand').classList.toggle('signup', which !== 'login');
   $('#googleLbl').textContent = which === 'login' ? 'Continue with Google' : 'Sign up with Google';
   $('#googleBtn').hidden = !!googlePending; $('#authOr').hidden = !!googlePending;
   if (which === 'login' && googlePending) cancelGoogle();
 }
+
+/* what each role needs to have ready */
+function drawNeeds() { $('#regNeed').innerHTML = AuthView.needs($('[name=role]:checked').value); }
+$$('[name=role]').forEach(r => r.addEventListener('change', drawNeeds));
+drawNeeds();
+
+/* the date of birth and the agreement box, shared by sign-up and the consent step. Returns the date or null. */
+function readConsent(p, bad) {
+  const dob = $(`#${p}Dob`).value;
+  if (!dob) { bad(`#${p}Dob`, 'Enter your date of birth.'); return null; }
+  if (!isAdult(dob)) { bad(`#${p}Dob`, 'KitaKo is only for people 18 and older.'); return null; }
+  if (!$(`#${p}Agree`).checked) { bad(`#${p}Agree`, 'Agree to the Terms of Service and Privacy Policy to continue.'); return null; }
+  return dob;
+}
+const acceptTerms = dob => sb.rpc('accept_terms', {p_version: TERMS_VERSION, p_birthdate: dob});
 
 $$('[data-auth-tab]').forEach(b => b.addEventListener('click', () => authTab(b.dataset.authTab)));
 
@@ -72,16 +98,18 @@ async function afterAuth(msg, fresh = true) {
   try { u = await loadMe(); } catch (e) { return showAuth(authMsg(e)); }
   if (!u) { await signOutCloud(); return showAuth('Your account has no KitaKo profile. Make sure supabase/schema.sql was run, then sign up again.'); }
   if (!u.role || !u.username) return showCompleteProfile(u);
+  if (!u.consentAt) return showConsent(u);
+  if (fresh) { if (session.unlocked()) await sb.rpc('lock_business'); session.lock(); resetFilters(); }
   if (!u.bizId || !business()) return showBizStep();
-  if (fresh) { session.lock(); resetFilters(); }
   try { if (BIZ !== u.bizId) await loadBiz(u.bizId); } catch (e) { return showAuth('Could not load your business: ' + authMsg(e)); }
   startApp(fresh, msg);
 }
 
 /* ---------- log in ---------- */
-async function emailFor(login) {
+// with a username, the server gives back the email only if the password is right
+async function emailFor(login, password) {
   if (login.includes('@')) return login;
-  const {data, error} = await sb.rpc('email_for_login', {p_login: login});
+  const {data, error} = await sb.rpc('login_email', {p_username: login, p_password: password});
   if (error) throw error;
   return data;
 }
@@ -93,7 +121,7 @@ $('#loginForm').addEventListener('submit', e => {
   err.textContent = '';
   busy($('#loginForm [type=submit]'), async () => {
     try {
-      const email = await emailFor(id);
+      const email = await emailFor(id, pw);
       if (!email) { err.textContent = 'Incorrect username/email or password.'; $('#loginPass').value = ''; return; }
       rememberMe($('#rememberMe').checked);
       const {error} = await sb.auth.signInWithPassword({email, password: pw});
@@ -120,13 +148,13 @@ $('#googleBtn').addEventListener('click', () => busy($('#googleBtn'), async () =
 
 /* signed in, but the account still needs a role and username (Google sign-up) */
 function showCompleteProfile(u) {
-  $('#boot').hidden = true; $('#app').hidden = true; $('#auth').hidden = false; $('#authMain').hidden = false; $('#bizStep').hidden = true;
+  authPanel('authMain');
   googlePending = {name: u.fullname, email: u.email};
   authTab('register');
   $('#regName').value = u.fullname; $('#regEmail').value = u.email; $('#regEmail').readOnly = true;
   if (!$('#regUser').value) $('#regUser').value = (u.username || u.email.split('@')[0]).replace(/[^a-zA-Z0-9_.]/g, '').slice(0, 20);
   if (u.role) $(`[name=role][value=${u.role}]`).checked = true;
-  $('#pwFields').hidden = true; $('#regNext').hidden = true;
+  $('#pwFields').hidden = $('#pwHint').hidden = true; $('#regNext').hidden = true;
   $('#gBanner').hidden = false; $('#gBanner').innerHTML = AuthView.gBanner({email: u.email});
   $('#gCancel').onclick = () => { cancelGoogle(); authTab('login'); };
   $('#regUser').focus();
@@ -134,7 +162,7 @@ function showCompleteProfile(u) {
 
 function cancelGoogle() {
   const was = googlePending; googlePending = null;
-  $('#gBanner').hidden = true; $('#pwFields').hidden = false; $('#regNext').hidden = false; $('#regEmail').readOnly = false;
+  $('#gBanner').hidden = true; $('#pwFields').hidden = $('#pwHint').hidden = false; $('#regNext').hidden = false; $('#regEmail').readOnly = false;
   $('#googleBtn').hidden = false; $('#authOr').hidden = false;
   if (was) { $('#registerForm').reset(); signOutCloud(); }
 }
@@ -151,10 +179,16 @@ $('#registerForm').addEventListener('submit', e => {
   if (!USER_RE.test(f.user)) return bad('#regUser', 'Username must be 3–20 letters, numbers, dots or underscores.');
   if (!EMAIL_RE.test(f.email)) return bad('#regEmail', 'Enter a valid email address.');
   if (!g) {
-    if (f.p1.length < 6) return bad('#regPass', 'Password must be at least 6 characters.');
+    if (f.p1.length < MIN_PASS) return bad('#regPass', `Password must be at least ${MIN_PASS} characters.`);
     if (f.p1 !== f.p2) return bad('#regPass2', 'Passwords do not match.');
   }
-  const finish = () => { form.reset(); $('[name=role][value=cashier]').checked = true; toast('Account ready. One more step.', 'success'); afterAuth(); };
+  const dob = readConsent('reg', bad); if (!dob) return;
+  const finish = async () => {
+    const {error} = await acceptTerms(dob);      // if this fails, the consent step asks again
+    form.reset(); $('[name=role][value=cashier]').checked = true; drawNeeds();
+    if (!error) toast('Account ready. One more step.', 'success');
+    afterAuth();
+  };
   busy($('#regSubmit'), async () => {
     try {
       const {data: free, error: fe} = await sb.rpc('username_available', {p_username: f.user});
@@ -176,19 +210,53 @@ $('#registerForm').addEventListener('submit', e => {
 });
 
 // leave Google mode without signing out (the profile is now complete)
-function cancelGoogleUi() { googlePending = null; $('#gBanner').hidden = true; $('#pwFields').hidden = false; $('#regNext').hidden = false; $('#regEmail').readOnly = false; $('#googleBtn').hidden = false; $('#authOr').hidden = false; }
+function cancelGoogleUi() { googlePending = null; $('#gBanner').hidden = true; $('#pwFields').hidden = $('#pwHint').hidden = false; $('#regNext').hidden = false; $('#regEmail').readOnly = false; $('#googleBtn').hidden = false; $('#authOr').hidden = false; }
+
+/* ---------- consent: existing accounts, or new Terms ---------- */
+function showConsent(u) {
+  authPanel('consentStep');
+  $('#csSub').textContent = `Signed in as ${u.email}. Please confirm your age and read our Terms of Service and Privacy Policy.`;
+  $('#csError').textContent = '';
+}
+
+$('#consentForm').addEventListener('submit', e => {
+  e.preventDefault(); const form = e.target, err = $('#csError'); err.textContent = '';
+  const dob = readConsent('cs', (sel, m) => { $(sel).classList.add('invalid'); $(sel).focus(); err.textContent = m; }); if (!dob) return;
+  busy($('#csSubmit'), async () => {
+    const {error} = await acceptTerms(dob); if (error) { err.textContent = authMsg(error); return; }
+    form.reset(); await afterAuth();
+  });
+});
+$('#csLogout').addEventListener('click', async () => { await signOutCloud(); showAuth(); });
+$('#csDelete').addEventListener('click', () => deleteAccount());
 
 function showBizStep() {
   const u = user(); if (!u) return showAuth();
-  const owner = u.role === 'owner';
-  $('#boot').hidden = true; $('#app').hidden = true; $('#auth').hidden = false; $('#authMain').hidden = true; $('#bizStep').hidden = false;
+  const owner = u.role === 'owner', waiting = !owner && !!u.pendingBiz;
+  authPanel('bizStep');
+  $('#bizForm').hidden = waiting; $('#pendingBox').hidden = !waiting;
   $('#ownerFields').hidden = !owner; $('#cashierFields').hidden = owner;
-  $('#bsTitle').textContent = owner ? 'Set up your business' : 'Join your business';
-  $('#bsSub').textContent = `Signed in as ${u.fullname} (${u.email}). ` + (owner ? 'Tell us about your business. You can change these later in Settings.' : 'Enter the business username your owner gave you.');
-  $('#bizSubmit').textContent = owner ? 'Create business' : 'Join business';
+  $('#bsTitle').textContent = owner ? 'Set up your business' : waiting ? 'Waiting for approval' : 'Join your business';
+  $('#bsSub').textContent = `Signed in as ${u.fullname} (${u.email}). ` + (owner ? 'Tell us about your business. You can change these later in Settings.' : waiting ? '' : 'Enter the business username your owner gave you.');
+  $('#bizSubmit').textContent = owner ? 'Create business' : 'Ask to join';
   $('#bizError').textContent = '';
-  (owner ? $('#bizName') : $('#regBizUser')).focus();
+  if (waiting) pendingTimer = setInterval(() => { if (!document.hidden) checkApproval(); }, 15e3);
+  else (owner ? $('#bizName') : $('#regBizUser')).focus();
 }
+
+async function checkApproval(tell) {
+  let u; try { u = await loadMe(); } catch (e) { if (tell) toast(authMsg(e), 'error'); return; }
+  if ($('#bizStep').hidden) return;
+  if (!u) return showAuth();
+  if (u.bizId) return afterAuth(`Welcome, ${u.fullname}! You joined ${business()?.name || 'your business'}.`);
+  if (!u.pendingBiz) { showBizStep(); return toast('The owner declined your request, or it was cancelled.', 'warn'); }
+  if (tell) toast('Not approved yet.');
+}
+$('#pendingCheck').addEventListener('click', () => busy($('#pendingCheck'), () => checkApproval(true)));
+$('#pendingCancel').addEventListener('click', () => busy($('#pendingCancel'), async () => {
+  const {error} = await sb.rpc('cancel_join'); if (error) return toast(authMsg(error), 'error');
+  user().pendingBiz = null; showBizStep();
+}));
 
 $('#bizLogout').addEventListener('click', async () => { await signOutCloud(); showAuth(); });
 
@@ -205,7 +273,7 @@ $('#bizForm').addEventListener('submit', e => {
       const {error} = await sb.rpc('join_business', {p_username: bu});
       if (error) return /No business/i.test(error.message) ? bad('#regBizUser', 'No business uses that username. Check with your owner.') : (err.textContent = authMsg(error));
       form.reset();
-      await afterAuth(`Welcome, ${u.fullname}! You joined ${business()?.name || 'your business'}.`);
+      await afterAuth();
     });
   }
   const b = {name: v('#bizName'), address: v('#bizAddr'), phone: v('#bizPhone'), email: v('#bizEmail'), tin: v('#bizTin'), username: v('#bizUser').toLowerCase(), p1: $('#bizPass').value, p2: $('#bizPass2').value};
@@ -213,7 +281,7 @@ $('#bizForm').addEventListener('submit', e => {
   if (!b.address) return bad('#bizAddr', 'Business address is required.');
   if (b.email && !EMAIL_RE.test(b.email)) return bad('#bizEmail', 'Enter a valid business email.');
   if (!BIZ_RE.test(b.username)) return bad('#bizUser', 'Business username: 3–30 lowercase letters, numbers or dashes.');
-  if (b.p1.length < 6) return bad('#bizPass', 'Business password must be at least 6 characters.');
+  if (b.p1.length < MIN_PASS) return bad('#bizPass', `Business password must be at least ${MIN_PASS} characters.`);
   if (b.p1 !== b.p2) return bad('#bizPass2', 'Business passwords do not match.');
   busy($('#bizSubmit'), async () => {
     try {
@@ -236,10 +304,9 @@ $('#forgotBtn').addEventListener('click', () => {
   $('#fpForm').onsubmit = e => { e.preventDefault(); $('#fpGo').click(); };
   $('#fpGo').onclick = () => busy($('#fpGo'), async () => {
     const id = $('#fpId').value.trim().toLowerCase();
-    if (!id) { $('#fpErr').textContent = 'Enter your username or email.'; return; }
+    if (!EMAIL_RE.test(id)) { $('#fpErr').textContent = 'Enter the email address of your account.'; return; }
     try {
-      const email = await emailFor(id);
-      if (!email) { $('#fpErr').textContent = 'No account uses that username.'; return; }
+      const email = id;
       const send = async () => { const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: appUrl()}); return error ? authMsg(error) : null; };
       const r = await send(); if (r) { $('#fpErr').textContent = r; return; }
       verifyEmail({email, title: 'Reset password', intro: 'If an account uses this email, we sent it a code.', verify: otpCheck(email, 'recovery'), resend: send, onVerified: () => newPasswordModal(email)});
@@ -253,7 +320,7 @@ function newPasswordModal(email) {
     `<button class="btn primary" id="npGo">Save password</button>`, {small: true, onClose: () => { if (!done) signOutCloud(); }});
   $('#npForm').onsubmit = e => { e.preventDefault(); $('#npGo').click(); };
   $('#npGo').onclick = () => busy($('#npGo'), async () => {
-    if ($('#np1').value.length < 6) { $('#npErr').textContent = 'Password must be at least 6 characters.'; return; }
+    if ($('#np1').value.length < MIN_PASS) { $('#npErr').textContent = `Password must be at least ${MIN_PASS} characters.`; return; }
     if ($('#np1').value !== $('#np2').value) { $('#npErr').textContent = 'Passwords do not match.'; return; }
     const {error} = await sb.auth.updateUser({password: $('#np1').value, data: {has_password: true}});
     if (error) { $('#npErr').textContent = authMsg(error); return; }
@@ -265,7 +332,7 @@ function newPasswordModal(email) {
 /* ---------- change password / email for the signed-in user ---------- */
 async function changePassword(u, cur, p1, p2, done) {
   if (u.pass && !cur.value) return fieldErr(cur, 'Enter your current password.');
-  if (p1.value.length < 6) return fieldErr(p1, 'New password must be at least 6 characters.');
+  if (p1.value.length < MIN_PASS) return fieldErr(p1, `New password must be at least ${MIN_PASS} characters.`);
   if (p1.value !== p2.value) return fieldErr(p2, 'Passwords do not match.');
   if (u.pass) {
     const {error} = await sb.auth.signInWithPassword({email: u.email, password: cur.value});

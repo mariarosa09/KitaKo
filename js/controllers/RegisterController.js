@@ -53,8 +53,12 @@ RENDER.register = el => {
 };
 
 /* shift history: details on screen; the PDF only downloads when asked */
-function shiftDetails(h) {
+async function shiftDetails(h) {
   if (!h) return;
+  if (!unlocked()) {   // cashiers see the details of their own shifts
+    if (h.byId !== user().id) return toast('Open business mode to see another person’s shift.', 'warn');
+    try { await loadShiftSales(h.id); } catch (e) { return toast(authMsg(e), 'error'); }
+  }
   const N = shiftNumbers(h, h.closedAt);
   const tx = S.txns.filter(t => new Date(t.date) >= new Date(h.openedAt) && new Date(t.date) <= new Date(h.closedAt));
   const byM = {}; tx.forEach(t => { byM[t.method] = byM[t.method] || [0, 0]; byM[t.method][0]++; byM[t.method][1] += t.total; });

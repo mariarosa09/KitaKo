@@ -2,6 +2,13 @@
 'use strict';
 
 const AuthView = {
+  needs(role) {
+    const list = role === 'owner'
+      ? ['An email address you can open now', 'Your business name and address', 'Your TIN, if you want it on receipts', 'A business password to share with trusted cashiers']
+      : ['An email address you can open now', 'The business username, from your owner', 'Your owner’s approval before your first shift'];
+    return `<b>What you’ll need</b><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  },
+
   verifyEmailModal({email, intro}) {
     return `<form class="form" id="otpForm" novalidate>${intro ? `<p style="margin:0">${intro}</p>` : ''}
       <p class="hint">We sent a code to <b>${esc(email)}</b>. Enter it below.</p>
@@ -16,8 +23,8 @@ const AuthView = {
 
 
   forgotPasswordModal() {
-    return `<form class="form" id="fpForm"><p class="hint" style="margin:0">Enter your username or email. We'll email a code to the address on your account.</p>
-    <label>Username or email<input id="fpId" autocomplete="username"></label><p class="form-error" id="fpErr"></p></form>`;
+    return `<form class="form" id="fpForm"><p class="hint" style="margin:0">Enter the email address of your account. We'll send a code to it.</p>
+    <label>Email<input id="fpId" type="email" autocomplete="email"></label><p class="form-error" id="fpErr"></p></form>`;
   },
 
   newPasswordModal({email}) {

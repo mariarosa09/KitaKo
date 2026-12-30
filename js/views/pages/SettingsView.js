@@ -45,10 +45,19 @@ const SettingsView = {
       ${owner ? `<form class="form" id="sBizPw"><div class="section-title">Change business password</div><p class="hint">Cashiers enter this password to open business mode.</p>
         <div class="grid2"><label>New business password${pwField('bp1')}</label><label>Confirm${pwField('bp2')}</label></div><button class="btn dark" type="submit">${icon('lock')}Update business password</button></form>`
         : '<div class="note">You are in business mode as a cashier. Use “Exit business mode” in the menu when you are done.</div>'}
-      <div class="section-title">Staff (${staff.length})</div>${owner ? '<p class="hint" style="margin:0">To add a cashier, have them choose <b>Create account → Cashier</b>, then join with the business username above.</p>' : ''}
+      <div class="section-title">Staff (${staff.length})</div>${owner ? '<p class="hint" style="margin:0">To add a cashier, have them choose <b>Create account → Cashier</b>, then ask to join with the business username above. They see nothing until you approve them here.</p>' : ''}
+      ${owner && S.requests.length ? SettingsView.requests() : ''}
       <div class="list">${staff.map(x => `<div class="list-item"><span class="avatar">${esc(x.fullname.slice(0, 1).toUpperCase())}</span><div style="flex:1"><b>${esc(x.fullname)}</b>${x.id === u.id ? ' <span class="hint">(you)</span>' : ''}<div class="meta">${esc(x.username)} · ${esc(x.email)}</div></div>
         <span class="pill ${x.role === 'owner' ? 'ok' : 'mute'}">${x.role === 'owner' ? 'Owner' : 'Cashier'}</span>${owner && x.role === 'cashier' ? `<button class="btn sm" data-edstaff="${esc(x.id)}">${icon('edit')}Edit</button><button class="btn sm danger" data-rmstaff="${esc(x.id)}" aria-label="Remove">${icon('trash')}</button>` : ''}</div>`).join('')}</div></div></div>
+    ${PrivacyView.tab({owner, u, biz})}
 </div>`;
+  },
+
+  requests() {
+    return `<div class="section-title">Waiting for your approval (${S.requests.length})</div><div class="list">${S.requests.map(x => `<div class="list-item"><span class="avatar">${esc(x.fullname.slice(0, 1).toUpperCase())}</span>
+      <div style="flex:1"><b>${esc(x.fullname)}</b><div class="meta">${esc(x.username)} · ${esc(x.email)}</div></div>
+      <button class="btn sm primary" type="button" data-join="${esc(x.id)}" data-ok="1">Approve</button><button class="btn sm" type="button" data-join="${esc(x.id)}" data-ok="0">Decline</button></div>`).join('')}</div>
+      <p class="hint" style="margin:0">Approve only people you know. They can sell and use the cash register right away.</p>`;
   },
 
   staffFormButtons() {

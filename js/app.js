@@ -11,7 +11,7 @@ fillIcons();
 
 (async () => {
   if (!sb) {
-    showAuth(window.supabase ? 'KitaKo is not connected to Supabase yet. Put your project URL and publishable key in js/config.js.' : 'Could not load the Supabase library. Check your internet connection and reload.');
+    showAuth(window.supabase ? 'KitaKo is not connected to Supabase yet. Put your project URL and publishable key in the .env file (see README).' : 'Could not load the Supabase library. Check your internet connection and reload.');
     $$('#authMain button, #authMain input').forEach(x => { if (!x.matches('[data-auth-tab]')) x.disabled = true; });
     return;
   }
@@ -25,6 +25,6 @@ fillIcons();
 
   // signed out elsewhere (another tab, expired session): go back to the login screen
   sb.auth.onAuthStateChange(evt => {
-    if (evt === 'SIGNED_OUT' && AUTH && !$('#app').hidden) { cloud.stop(); BIZ = null; AUTH = null; leaveApp(); closeModal(); showAuth('You were signed out.'); }
+    if (evt === 'SIGNED_OUT' && AUTH && !$('#app').hidden) { cloud.reset(null); AUTH = null; leaveApp(); closeModal(); showAuth('You were signed out.'); }
   });
 })();

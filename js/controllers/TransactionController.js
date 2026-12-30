@@ -69,6 +69,11 @@ function txnDetails(id) {
   const t = S.txns.find(x => x.id === id); if (!t) return toast('Transaction not found.', 'error');
   openModal('Transaction ' + t.receipt, TransactionView.txnDetailsModal({t}),
     TransactionView.txnDetailsButtons(), {noFocus: true});
+  if ($('#dShowId')) $('#dShowId').onclick = () => busy($('#dShowId'), async () => {
+    const {data, error} = await sb.rpc('reveal_id_number', {p_txn: t.id});
+    if (error || !data) return toast(error ? authMsg(error) : 'The full number is not available.', 'error');
+    $('#dIdNo').textContent = data; $('#dShowId').hidden = true;
+  });
   $('#dRcpt').onclick = () => showReceipt(t);
   $('#dPrint').onclick = () => printReceipt(t);
   $('#dPdf').onclick = () => receiptPDF(t);
