@@ -43,4 +43,5 @@ config_js()   # stop early with a clear message if .env is missing
 os.chdir(ROOT)
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 5500
 print(f'Serving HTTP on http://localhost:{port} (press Ctrl+C to stop)', flush=True)
+http.server.ThreadingHTTPServer.request_queue_size = 128   # a page loads about 50 files at once
 http.server.ThreadingHTTPServer(('127.0.0.1', port), Site).serve_forever()

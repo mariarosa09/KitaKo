@@ -15,35 +15,20 @@
 
 <!-- ============ AUTH ============ -->
 <section id="auth" class="auth" hidden>
-  <div class="auth-brand" id="authBrand">
-    <div class="logo-mark big"><img src="assets/img/logo.png" alt="KitaKo logo"></div>
-    <h1>KitaKo</h1>
-    <p>The cashier for sari-sari stores, cafés, food stalls and small shops. Ring up sales, take cash, GCash, Maya or card, and send receipts. Owners also manage products, stock, staff and reports.</p>
-    <div class="auth-scene" aria-hidden="true">
-      <div class="bill b500"><i class="bill-seal">₱</i><b>500</b><span class="bill-band"></span></div>
-      <div class="bill b1000"><i class="bill-seal">₱</i><b>1000</b><span class="bill-band"></span></div>
-      <div class="auth-receipt">
-        <div class="ar-head"><b>Sari-sari ni Aling Nena</b><span>OR-001042 · 7:42 AM</span></div>
-        <div class="ar-line"><span>2 × Pandesal</span><span>10.00</span></div>
-        <div class="ar-line"><span>1 × Iced coffee</span><span>65.00</span></div>
-        <div class="ar-line"><span>1 × Lumpia, 6 pcs</span><span>90.00</span></div>
-        <div class="ar-line"><span>3 × Coke Mismo</span><span>60.00</span></div>
-        <div class="ar-total"><span>Total</span><b>₱225.00</b></div>
-        <div class="ar-line ar-cash"><span>Cash</span><span>500.00</span></div>
-        <div class="ar-line ar-cash"><span>Change</span><span>275.00</span></div>
-        <div class="ar-foot"><span>Salamat po!</span><span class="ar-stamp">Paid</span></div>
-      </div>
-      <div class="coin coin-20"><b>20</b></div>
-      <div class="coin coin-5"><b>5</b></div>
-      <div class="coin coin-1"><b>1</b></div>
-    </div>
+  <header class="w-top wrap">
+    <span class="w-brand"><img src="assets/img/logo.png" alt="">KitaKo</span>
+    <button class="w-link" type="button" data-to="wTry">Try it</button>
+    <button class="w-link" type="button" data-to="wSteps">How it works</button>
+    <button class="w-link" type="button" data-to="wFaq">Questions</button>
+  </header>
+  <div class="w-hero"><div class="wrap">
+  <div class="w-pitch">
+    <h1>Your store’s cashier, on any phone or laptop</h1>
+    <p>Ring up sales, hand over receipts, balance the drawer and watch your stock. Made for sari-sari stores, cafés, bakeries and food stalls.</p>
   </div>
-  <div class="auth-side">
+  <div class="w-card" id="authCard">
   <div class="auth-panel" id="authMain">
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-auth-tab="login" role="tab">Log in</button>
-      <button class="tab" data-auth-tab="register" role="tab">Create account</button>
-    </div>
+    <div><h2 id="authTitle">Welcome back</h2><p class="hint" id="authSub">Log in to open your register.</p></div>
     <button class="btn google block" id="googleBtn" type="button"><img class="g-logo" alt="" src="assets/img/google.png"><span id="googleLbl">Continue with Google</span></button>
     <div class="divider" id="authOr">or</div>
 
@@ -56,6 +41,7 @@
       </div>
       <p class="form-error" id="loginError" role="alert"></p>
       <button class="btn primary block" type="submit">Log in</button>
+      <p class="w-swap">No account yet? <button type="button" class="link" data-auth-tab="register">Create account</button></p>
     </form>
 
     <form id="registerForm" class="form" novalidate hidden>
@@ -80,6 +66,7 @@
       <p class="hint" id="regNext">Next, we'll email you a code to verify your address.</p>
       <p class="form-error" id="regError" role="alert"></p>
       <button class="btn primary block" type="submit" id="regSubmit">Continue</button>
+      <p class="w-swap">Already have an account? <button type="button" class="link" data-auth-tab="login">Log in</button></p>
     </form>
   </div>
 
@@ -132,8 +119,47 @@
       <button class="link" type="button" id="csDelete">I don't agree. Delete my account</button>
     </form>
   </div>
-  <footer class="auth-legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="notices.html">Third-party notices</a><a href="contact.html">Contact</a></footer>
   </div>
+  </div></div>
+
+  <!-- the rest of the welcome page: hidden while someone finishes setting up -->
+  <div id="welcomeMore">
+    <section class="w-sec first" id="wTry"><div class="wrap">
+      <h2>Tap to sell. Stock and totals keep up.</h2>
+      <p class="w-lead">Try it: tap a few products, then charge the order. This is a sample store and nothing is saved.</p>
+      <div class="w-demo" id="demo"></div>
+    </div></section>
+    <section class="w-sec w-steps-bg" id="wSteps"><div class="wrap">
+      <h2>From sign-up to your first sale</h2>
+      <ol class="w-steps">
+        <li><span class="n" aria-hidden="true">1</span><h3>Create your account</h3><p>Sign up with your email or Google.</p></li>
+        <li><span class="n" aria-hidden="true">2</span><h3>Set up your store</h3><p>Owners add the store details. Cashiers ask to join.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><h3>Add your products</h3><p>Enter prices and stock, or start with a sample menu.</p></li>
+        <li><span class="n" aria-hidden="true">4</span><h3>Open a shift</h3><p>Count the cash in the drawer.</p></li>
+        <li><span class="n" aria-hidden="true">5</span><h3>Make your first sale</h3><p>Tap products, take payment, give the receipt.</p></li>
+      </ol>
+    </div></section>
+    <section class="w-sec" id="wFaq"><div class="wrap w-two">
+      <div class="w-safe"><h2>Your sales stay with your store</h2>
+        <ul>
+          <li><span data-ico="lock"></span>Sent only over an encrypted connection (https)</li>
+          <li><span data-ico="user"></span>Every cashier needs the owner’s approval</li>
+          <li><span data-ico="eyeOff"></span>Senior Citizen and PWD ID numbers are encrypted and masked</li>
+          <li><span data-ico="download"></span>Download your records whenever you want</li>
+        </ul></div>
+      <div><h2>Questions and answers</h2><div class="w-faq">
+        <details><summary>Do I need the internet?<span data-ico="plus"></span></summary><p>Yes, sales are saved online as you work. If the connection drops, keep the page open: KitaKo keeps trying and sends your sales when it is back.</p></details>
+        <details><summary>Can I use KitaKo receipts as BIR receipts?<span data-ico="plus"></span></summary><p>No. KitaKo is not registered with the BIR. Its receipts are for your customers and your own records, so keep issuing your BIR-registered invoices.</p></details>
+        <details><summary>Does it take GCash, Maya or card payments?<span data-ico="plus"></span></summary><p>It records them. Your customer pays with their own app or your card terminal, and the cashier types in the reference number.</p></details>
+        <details><summary>How do my cashiers join?<span data-ico="plus"></span></summary><p>They create a cashier account and enter your business username. You approve each request in Settings, and they see nothing until you do.</p></details>
+        <details><summary>What if I forget my password?<span data-ico="plus"></span></summary><p>Choose “Forgot password?” above and enter your email. We send you a code to set a new one.</p></details>
+        <details><summary>Can I delete my account?<span data-ico="plus"></span></summary><p>Yes, in Settings under Privacy &amp; data. Deleting an owner’s account also deletes the store’s records, so download them first.</p></details>
+      </div></div>
+    </div></section>
+  </div>
+  <footer class="wrap w-foot"><span class="w-brand"><img src="assets/img/logo.png" alt="">KitaKo</span>
+    <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="notices.html">Third-Party Notices</a><a href="contact.html">Contact</a>
+    <button class="btn primary" type="button" id="footLogin">Log in</button></footer>
 </section>
 
 
@@ -185,6 +211,7 @@
 <script src="js/models/RegisterModel.js"></script>
 <script src="js/views/components.js"></script>
 <script src="js/views/exports.js"></script>
+<script src="js/views/pages/WelcomeView.js"></script>
 <script src="js/views/pages/AuthView.js"></script>
 <script src="js/views/pages/AppView.js"></script>
 <script src="js/views/pages/ReceiptView.js"></script>
@@ -199,6 +226,7 @@
 <script src="js/views/pages/NotificationView.js"></script>
 <script src="js/views/pages/SettingsView.js"></script>
 <script src="js/views/pages/PrivacyView.js"></script>
+<script src="js/controllers/WelcomeController.js"></script>
 <script src="js/controllers/AuthController.js"></script>
 <script src="js/controllers/AppController.js"></script>
 <script src="js/controllers/DashboardController.js"></script>

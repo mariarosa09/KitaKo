@@ -9,7 +9,10 @@ const appUrl = () => location.origin + location.pathname;
 function authPanel(id) {
   $('#boot').hidden = true; $('#app').hidden = true; $('#auth').hidden = false;
   ['authMain', 'consentStep', 'bizStep'].forEach(x => { $('#' + x).hidden = x !== id; });
-  $('#authBrand').classList.toggle('signup', id !== 'authMain');
+  const solo = id !== 'authMain';      // finishing an account: only the card matters
+  $('#auth').classList.toggle('solo', solo); $('#welcomeMore').hidden = $('#footLogin').hidden = solo;
+  $$('.w-top .w-link').forEach(b => { b.hidden = solo; });
+  window.scrollTo(0, 0);
   clearInterval(pendingTimer);
 }
 
@@ -17,13 +20,13 @@ let pendingTimer = null;    // looks for the owner's approval while a cashier wa
 
 function showAuth(msg) {
   authPanel('authMain');
-  authTab('login'); $('#loginError').textContent = msg || ''; $('#loginUser').focus();
+  authTab('login'); $('#loginError').textContent = msg || ''; $('#loginUser').focus({preventScroll: true});
 }
 
 function authTab(which) {
-  $$('[data-auth-tab]').forEach(b => b.classList.toggle('active', b.dataset.authTab === which));
+  $('#authTitle').textContent = which === 'login' ? 'Welcome back' : 'Create your account';
+  $('#authSub').textContent = which === 'login' ? 'Log in to open your register.' : 'It takes a few minutes.';
   $('#loginForm').hidden = which !== 'login'; $('#registerForm').hidden = which !== 'register';
-  $('#authBrand').classList.toggle('signup', which !== 'login');
   $('#googleLbl').textContent = which === 'login' ? 'Continue with Google' : 'Sign up with Google';
   $('#googleBtn').hidden = !!googlePending; $('#authOr').hidden = !!googlePending;
   if (which === 'login' && googlePending) cancelGoogle();
@@ -44,7 +47,10 @@ function readConsent(p, bad) {
 }
 const acceptTerms = dob => sb.rpc('accept_terms', {p_version: TERMS_VERSION, p_birthdate: dob});
 
-$$('[data-auth-tab]').forEach(b => b.addEventListener('click', () => authTab(b.dataset.authTab)));
+$$('[data-auth-tab]').forEach(b => b.addEventListener('click', () => {
+  authTab(b.dataset.authTab); if (innerWidth > 980) window.scrollTo(0, 0); else $('#authCard').scrollIntoView();
+  $(b.dataset.authTab === 'login' ? '#loginUser' : '#regName').focus({preventScroll: true});
+}));
 
 document.addEventListener('click', e => {
   const t = e.target.closest('.pw-toggle'); if (!t) return;
