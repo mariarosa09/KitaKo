@@ -54,7 +54,5 @@ function glassBar(bar) {
   }).observe(bar);
 }
 glassBar($('.w-top'));
-const tintBar = () => $('.w-top').classList.toggle('scrolled', scrollY > 16);
-addEventListener('scroll', tintBar, {passive: true}); tintBar();
 
 drawDemo();

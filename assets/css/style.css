@@ -726,22 +726,20 @@ input[type=checkbox].invalid{outline:2px solid var(--err);outline-offset:2px}
    security, questions. Navy and mint as in the app; the photo and the slips are the only decoration. */
 .auth{background:#fff}
 .wrap{width:min(1200px,100% - 48px);margin-inline:auto}
-/* liquid glass: the photo shows through, bent at the rim (glassBar in WelcomeController.js, Chrome and Edge) and lit along the edge */
-.w-top{--frost:blur(3px) saturate(1.5) brightness(.82);--tint:rgba(8,36,66,.42);position:fixed;z-index:5;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 8px 6px 14px;border-radius:30px;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(255,255,255,.07)),linear-gradient(var(--tint),var(--tint));-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
-  box-shadow:0 16px 36px -14px rgba(6,24,44,.65),inset 0 0 12px rgba(255,255,255,.14)}
-/* the bar stays in view: a deeper tint keeps its white text readable over the white sections, and jumps stop below it */
-.w-top.scrolled{--tint:rgba(8,36,66,.74)}
+/* white liquid glass: the photo shows through, bent at the rim (glassBar in WelcomeController.js, Chrome and Edge) and lit along the edge */
+.w-top{--frost:blur(3px) saturate(1.6) brightness(1.2);position:fixed;z-index:5;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 8px 6px 14px;border-radius:30px;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 45%,rgba(255,255,255,.18)),rgba(255,255,255,.56);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+  box-shadow:0 0 0 1px rgba(11,56,102,.1),0 14px 32px -16px rgba(6,24,44,.5),inset 0 0 14px rgba(255,255,255,.55)}
+/* the bar stays in view: jumps stop below it */
 html:has(#auth:not([hidden])){scroll-padding-top:88px}
 .w-sec{scroll-margin-top:-56px}
 .w-top.lens{backdrop-filter:url(#glassLens) var(--frost)}
 .w-top::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.95),rgba(255,255,255,.2) 28%,rgba(255,255,255,.12) 68%,rgba(255,255,255,.8));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.w-top,.w-top.lens{background:#0A3460;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.w-top,.w-top.lens{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .w-brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--primary)}
-.w-top .w-brand{color:inherit}
 .w-brand img{width:38px;height:38px;border-radius:10px}
 .w-link{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;font-weight:600;color:inherit;cursor:pointer}
-.w-link:hover{background:rgba(255,255,255,.18)}
+.w-link:hover{background:rgba(255,255,255,.6)}
 .w-hero{position:relative;min-height:100vh;min-height:100svh;display:grid;color:#fff;background:#0A3460}
 .w-hero::before{content:"";grid-area:1/1;background:linear-gradient(75deg,rgba(6,31,59,.94) 0,rgba(8,42,77,.72) 42%,rgba(8,42,77,.12) 78%),url(../img/photos/bakery-case.jpg) 70% center/cover}
 .w-hero>.wrap{grid-area:1/1;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;padding:104px 0 56px}
